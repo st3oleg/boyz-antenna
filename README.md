@@ -1,6 +1,8 @@
 # Terminator — Raspberry Base RTK
 
-**Stato:** server Base e unità systemd preparati in locale; installazione e verifica hardware ancora da eseguire.
+**Stato al 27 novembre 2026.** Sul Raspberry Base sono stati verificati TCP RTCM sulla porta `5000` e `GET /api/state` sulla porta `8080`. Il Rover ha riportato correzioni dalla stazione `3335` e, nella prova successiva, RTK FIX da fermo. L'identità esatta della versione del file installato resta da confrontare con il clone.
+
+Il Rover usa `GET /api/state` per la posizione di riferimento del marker Base. Le correzioni viaggiano sul flusso TCP diretto. L'antenna può continuare a usare l'API già installata con le versioni Rover e HP che supportano l'avvio su richiesta. Il codice HTTP `401` dell'uplink Rover riguarda `POST /api/rover` e il token configurato tra Rover e Base.
 
 ## Hardware e rete
 
@@ -15,7 +17,7 @@ La lettura manuale di `/dev/ttyS0` ha restituito byte che iniziano con `D3` e in
 
 Il servizio Raspberry esistente è stato osservato in `auto-restart` con `SyntaxError: bytes can only contain ASCII literal characters` alla stringa HTML `PAGINA_DI_TEST = b"..."`, dovuto al carattere `…`; è stato poi fermato. Questa cartella contiene una versione locale rinnovata di `base_manager.py` e `base.service`. Non sono stati copiati sul Raspberry e non sostituiscono il servizio remoto finché non vengono installati manualmente.
 
-Il sorgente remoto incollato prevedeva di estrarre la posizione Base da RTCM 1005/1006, inoltrare i frame validi ai client Rover e servire HTTP/WebSocket. La versione locale sostituisce il WebSocket Base con un'API HTTP interrogata dal frontend e non è stata ancora verificata end-to-end.
+Il sorgente remoto incollato prevedeva di estrarre la posizione Base da RTCM 1005/1006, inoltrare i frame validi ai client Rover e servire HTTP/WebSocket. La versione preparata il 16 novembre sostituiva il WebSocket Base con un'API HTTP interrogata dal frontend. A quella data il collaudo end-to-end era ancora da eseguire.
 
 La nuova versione locale inoltra frame RTCM con CRC valido sul TCP 5000, espone `GET /api/state` e `POST /api/rover` su HTTP 8080, e conserva stato Base/ultima posizione Rover in `base_state.sqlite3`. Il POST Rover richiede `ROVER_API_TOKEN`; la pagina statica è ospitata dal repository Rover/Netlify, non da questo server Base.
 
@@ -52,7 +54,7 @@ sudo systemctl enable --now base.service
 sudo systemctl status base.service --no-pager -l
 ```
 
-Queste istruzioni non sono state eseguite sul Raspberry. `pyserial` deve essere installato e l'utente `antenna` deve poter usare `/dev/serial0` tramite il gruppo `dialout`.
+La procedura si applica quando si installa o si aggiorna il clone sul Raspberry. `pyserial` deve essere installato e l'utente `antenna` deve poter usare `/dev/serial0` tramite il gruppo `dialout`.
 
 ## Diagnostica
 
